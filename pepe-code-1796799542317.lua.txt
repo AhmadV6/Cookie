@@ -1,0 +1,144 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
+
+-- Target Path ng BlueGems
+local blueGemsObj = player:WaitForChild("PlayerGui"):WaitForChild("RollBrawl"):WaitForChild("HUD"):WaitForChild("Gems"):WaitForChild("BlueGems")
+local blueGemsLabel = blueGemsObj:IsA("TextLabel") and blueGemsObj or blueGemsObj:FindFirstChildWhichIsA("TextLabel", true)
+
+-- Alisin ang lumang UI kung ni-re-execute ang script
+local parentGui = (gethui and gethui()) or CoreGui
+if parentGui:FindFirstChild("MarkCuteGemsUI") then
+	parentGui.MarkCuteGemsUI:Destroy()
+end
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MarkCuteGemsUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = parentGui
+
+-- Main Frame (Sleek dark glass style + blue glow border)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 236, 0, 124)
+mainFrame.Position = UDim2.new(0.5, -118, 0.28, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 14)
+mainCorner.Parent = mainFrame
+
+local mainGradient = Instance.new("UIGradient")
+mainGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 30, 44)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(13, 16, 23))
+})
+mainGradient.Rotation = 90
+mainGradient.Parent = mainFrame
+
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.fromRGB(30, 165, 255)
+uiStroke.Thickness = 1.8
+uiStroke.Transparency = 0.15
+uiStroke.Parent = mainFrame
+
+-- Header Text: Unlimited Gems with emojis (pinalitan ang lumang title)
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -16, 0, 32)
+titleLabel.Position = UDim2.new(0, 8, 0, 8)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "💎 Unlimited Gems ✨"
+titleLabel.TextColor3 = Color3.fromRGB(125, 215, 255)
+titleLabel.Font = Enum.Font.GothamBlack
+titleLabel.TextSize = 18
+titleLabel.Parent = mainFrame
+
+-- Toggle Button Container (para may subtle inner border/polish)
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "ToggleButton"
+toggleBtn.Size = UDim2.new(0.86, 0, 0, 44)
+toggleBtn.Position = UDim2.new(0.07, 0, 0, 46)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(210, 52, 68)
+toggleBtn.Text = "🔴 OFF"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 16
+toggleBtn.AutoButtonColor = true
+toggleBtn.Parent = mainFrame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 10)
+btnCorner.Parent = toggleBtn
+
+local btnStroke = Instance.new("UIStroke")
+btnStroke.Color = Color3.fromRGB(255, 255, 255)
+btnStroke.Transparency = 0.8
+btnStroke.Thickness = 1
+btnStroke.Parent = toggleBtn
+
+-- Credit Text sa ibaba
+local creditLabel = Instance.new("TextLabel")
+creditLabel.Size = UDim2.new(1, 0, 0, 20)
+creditLabel.Position = UDim2.new(0, 0, 1, -24)
+creditLabel.BackgroundTransparency = 1
+creditLabel.Text = "made by Mark Cute"
+creditLabel.TextColor3 = Color3.fromRGB(145, 160, 185)
+creditLabel.Font = Enum.Font.GothamMedium
+creditLabel.TextSize = 12
+creditLabel.Parent = mainFrame
+
+-- Number Formatter
+local function formatNumber(n)
+	local formatted = tostring(math.floor(n))
+	while true do
+		formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", "%1,%2")
+		if k == 0 then break end
+	end
+	return formatted
+end
+
+-- Toggle Logic at Loop
+local isRunning = false
+local visualGems = 10000
+local addPerTick = 850
+local originalText = blueGemsLabel and blueGemsLabel.Text or "0"
+
+toggleBtn.MouseButton1Click:Connect(function()
+	isRunning = not isRunning
+	
+	if isRunning then
+		toggleBtn.Text = "🟢 ON"
+		toggleBtn.BackgroundColor3 = Color3.fromRGB(34, 185, 98)
+		uiStroke.Color = Color3.fromRGB(52, 225, 125)
+		
+		if blueGemsLabel then
+			originalText = blueGemsLabel.Text
+			local cleanNum = tonumber((originalText:gsub(",", "")))
+			if cleanNum then
+				visualGems = cleanNum
+			end
+		end
+	else
+		toggleBtn.Text = "🔴 OFF"
+		toggleBtn.BackgroundColor3 = Color3.fromRGB(210, 52, 68)
+		uiStroke.Color = Color3.fromRGB(30, 165, 255)
+		
+		if blueGemsLabel then
+			blueGemsLabel.Text = originalText
+		end
+	end
+end)
+
+task.spawn(function()
+	while task.wait(0.1) do
+		if isRunning and blueGemsLabel then
+			visualGems += addPerTick
+			blueGemsLabel.Text = formatNumber(visualGems)
+		end
+	end
+end)
